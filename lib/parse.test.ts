@@ -82,6 +82,14 @@ test("flaggle points", () => {
   assert.equal(r.confidence, "high");
 });
 
+test("goatle", () => {
+  const r = parseShare("Goatle 30 Nov · 280/300\nRound 1: 🟩🟩🟩🟩⬛ 💡1\nRound 2: 🟩🟩🟩🟩🟩 💡0\nRound 3: 🟩🟩🟩🟩🟩 💡0");
+  assert.equal(r.game, "goatle");
+  assert.equal(r.puzzle, "30 Nov");
+  assert.equal(r.score, 280);
+  assert.equal(r.maxScore, 300);
+});
+
 test("unknown game with fraction", () => {
   const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
   assert.equal(r.game, "foodle");

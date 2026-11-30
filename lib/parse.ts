@@ -172,6 +172,20 @@ function parsePlain(text: string): Partial<Parsed> {
   return { puzzle, score: metres, maxScore: null, failed: false, confidence: "high" };
 }
 
+function parseGoatle(text: string): Partial<Parsed> {
+  // "Goatle 30 Nov · 280/300": points out of 300 on the first line.
+  const day = text.match(/goatle\s+(\d{1,2}\s+[a-z]{3})/i)?.[1] ?? null;
+  const m = text.match(/(?<![\d/])(\d[\d,]*)\s*\/\s*(\d[\d,]*)(?![\d/])/);
+  if (!m) return { puzzle: day };
+  return {
+    puzzle: day,
+    score: parseInt(cleanNumber(m[1]), 10),
+    maxScore: parseInt(cleanNumber(m[2]), 10),
+    failed: false,
+    confidence: "high",
+  };
+}
+
 const PARSERS: Record<string, (t: string) => Partial<Parsed>> = {
   wordle: parseWordle,
   globle: parseGloble,
@@ -180,6 +194,7 @@ const PARSERS: Record<string, (t: string) => Partial<Parsed>> = {
   farflung: parseFarflung,
   medrare: parseMedRare,
   plain: parsePlain,
+  goatle: parseGoatle,
 };
 
 export function parseShare(raw: string): Parsed {

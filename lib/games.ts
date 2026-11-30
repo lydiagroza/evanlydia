@@ -85,6 +85,16 @@ export const GAMES: GameDef[] = [
     lowerIsBetter: true,
     unit: "m",
   },
+  {
+    id: "goatle",
+    blurb: "Three rounds a day, up to 300 points.",
+    name: "Goatle",
+    url: "https://goatle.io",
+    keywords: ["goatle"],
+    // "Goatle 30 Nov · 280/300": points out of 300, higher wins.
+    lowerIsBetter: false,
+    unit: "points",
+  },
 ];
 
 export function slugify(name: string): string {
