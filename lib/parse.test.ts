@@ -1,0 +1,47 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseShare } from "./parse.ts";
+
+test("wordle", () => {
+  const r = parseShare("Wordle 1,624 4/6\n\n⬛🟨⬛⬛⬛\n⬛⬛🟩🟨⬛\n🟩🟩🟩⬛⬛\n🟩🟩🟩🟩🟩");
+  assert.equal(r.game, "wordle");
+  assert.equal(r.puzzle, "1624");
+  assert.equal(r.score, 4);
+  assert.equal(r.failed, false);
+});
+
+test("wordle fail and hard mode", () => {
+  const r = parseShare("Wordle 1,624 X/6*\n\n⬛🟨⬛⬛⬛");
+  assert.equal(r.score, 7);
+  assert.equal(r.failed, true);
+});
+
+test("globle", () => {
+  const r = parseShare("🌎 Nov 30, 2026 🌍\n🔥 3 | Avg. Guesses: 5.2\n🟧🟥🟩 = 6\n\nhttps://globle-game.com\n#globle");
+  assert.equal(r.game, "globle");
+  assert.equal(r.score, 6);
+});
+
+test("flagle ignores the date", () => {
+  const r = parseShare("#Flagle #1234 (30.11.2026) 3/6\n🟥🟥🟥🟥🟥\n🟩🟩🟩🟩🟩\nhttps://www.flagle.io");
+  assert.equal(r.game, "flagle");
+  assert.equal(r.puzzle, "1234");
+  assert.equal(r.score, 3);
+});
+
+test("unknown game with fraction", () => {
+  const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
+  assert.equal(r.game, "foodle");
+  assert.equal(r.score, 2);
+  assert.equal(r.confidence, "high");
+});
+
+test("date-only text is not a score", () => {
+  const r = parseShare("Farflung 11/30/2026\n🟥🟨🟩");
+  assert.equal(r.game, "farflung");
+  assert.notEqual(r.score, 11);
+});
+
+test("empty", () => {
+  assert.equal(parseShare("  ").game, null);
+});

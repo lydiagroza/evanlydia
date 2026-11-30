@@ -1,0 +1,81 @@
+// The games the app knows about. Add a new one by adding an entry here.
+// Unknown games still work: the parser falls back to a generic score finder
+// and you can type the game name in by hand.
+
+export type GameDef = {
+  id: string;
+  name: string;
+  emoji: string;
+  url?: string;
+  /** Words that identify this game's share text (lowercase). */
+  keywords: string[];
+  /** true when fewer guesses wins (Wordle, Globle...). */
+  lowerIsBetter: boolean;
+  /** What the score means, shown in the UI. */
+  unit: string;
+};
+
+export const GAMES: GameDef[] = [
+  {
+    id: "wordle",
+    name: "Wordle",
+    emoji: "🟩",
+    url: "https://www.nytimes.com/games/wordle",
+    keywords: ["wordle"],
+    lowerIsBetter: true,
+    unit: "guesses",
+  },
+  {
+    id: "globle",
+    name: "Globle",
+    emoji: "🌎",
+    url: "https://globle-game.com",
+    keywords: ["globle"],
+    lowerIsBetter: true,
+    unit: "guesses",
+  },
+  {
+    id: "flagle",
+    name: "Flagle",
+    emoji: "🏁",
+    url: "https://www.flagle.io",
+    keywords: ["flagle"],
+    lowerIsBetter: true,
+    unit: "guesses",
+  },
+  {
+    id: "kirilion",
+    name: "Kirilion",
+    emoji: "🎯",
+    keywords: ["kirilion"],
+    lowerIsBetter: true,
+    unit: "guesses",
+  },
+  {
+    id: "farflung",
+    name: "Farflung",
+    emoji: "🧭",
+    keywords: ["farflung", "far flung"],
+    lowerIsBetter: true,
+    unit: "guesses",
+  },
+];
+
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
+
+export function getGame(id: string): GameDef {
+  const known = GAMES.find((g) => g.id === id);
+  if (known) return known;
+  // A game added by hand that isn't in the list above.
+  const name = id
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+  return { id, name, emoji: "🎲", keywords: [id], lowerIsBetter: true, unit: "points" };
+}

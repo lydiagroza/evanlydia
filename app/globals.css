@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #f0efea;
+  --border: #e3e1da;
+  --text: #191919;
+  --text-2: #666666;
+  --grid: #ecebe6;
+  --p1: #257de0;
+  --p2: #f47230;
+  --tie: #8a8a8a;
+  --good: #008a17;
+  --bad: #c62d2e;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface: #191919;
+    --surface-2: #232323;
+    --border: #2e2e2e;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #2a2a2a;
+    --p1: #338ced;
+    --p2: #e76624;
+    --tie: #777777;
+    --good: #0aac23;
+    --bad: #eb6263;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 64px; }
+
+header.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 20px 0; flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 18px; text-decoration: none; letter-spacing: -0.01em; }
+.brand .p1 { color: var(--p1); }
+.brand .p2 { color: var(--p2); }
+nav { display: flex; gap: 4px; }
+nav a {
+  text-decoration: none; padding: 8px 14px; border-radius: 999px; color: var(--text-2); font-weight: 500;
+}
+nav a:hover { background: var(--surface-2); color: var(--text); }
+nav a.active { background: var(--text); color: var(--bg); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+}
+.card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.card .sub { margin: 0 0 16px; color: var(--text-2); font-size: 13px; }
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.grid-games { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.stack > * + * { margin-top: 16px; }
+.muted { color: var(--text-2); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+
+/* head to head */
+.versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; text-align: center; }
+.versus .name { font-weight: 600; font-size: 15px; }
+.versus .big { font-size: 56px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.versus .mid { color: var(--text-2); font-size: 13px; }
+.versus .leader { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+.bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; margin-top: 16px; background: var(--surface); }
+.bar > div { height: 100%; }
+
+/* today's games */
+.today-game { padding: 16px; }
+.today-game .title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-weight: 600; }
+.score-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; }
+.score-row.win { background: var(--surface-2); font-weight: 600; }
+.score-row .val { font-variant-numeric: tabular-nums; }
+.crown { margin-left: 6px; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+th { font-weight: 500; color: var(--text-2); font-size: 13px; }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: none; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.tabs a {
+  text-decoration: none; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+  font-size: 13px; background: var(--surface); color: var(--text-2);
+}
+.tabs a.active { border-color: var(--text); color: var(--text); font-weight: 600; }
+
+/* forms */
+label.field { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+textarea { min-height: 170px; resize: vertical; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--p1); outline-offset: -1px; }
+.row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.btn {
+  border: 1px solid var(--border); background: var(--surface); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 500;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.who button { padding: 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 16px; }
+.who button.on { border-color: currentColor; }
+.notice { padding: 10px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.notice.error { color: var(--bad); }
+.notice.ok { color: var(--good); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+
+/* charts */
+.chart { width: 100%; height: 260px; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+.tooltip { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.tooltip .t { color: var(--text-2); margin-bottom: 4px; }
+.empty { text-align: center; padding: 48px 20px; }
+.empty h2 { font-size: 20px; }
+details summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
