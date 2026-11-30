@@ -6,6 +6,8 @@ export type GameDef = {
   id: string;
   name: string;
   url?: string;
+  /** One line about the game, shown on the Games page. */
+  blurb?: string;
   /** Words that identify this game's share text (lowercase). */
   keywords: string[];
   /** true when fewer guesses wins (Wordle, Globle...). */
@@ -17,6 +19,7 @@ export type GameDef = {
 export const GAMES: GameDef[] = [
   {
     id: "wordle",
+    blurb: "Guess the five-letter word in six tries.",
     name: "Wordle",
     url: "https://www.nytimes.com/games/wordle",
     keywords: ["wordle"],
@@ -25,6 +28,7 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "globle",
+    blurb: "Find the mystery country using how close each guess is.",
     name: "Globle",
     url: "https://globle-game.com",
     keywords: ["globle"],
@@ -33,6 +37,7 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "flagle",
+    blurb: "Work out the country from its flag, piece by piece.",
     name: "Flagle",
     url: "https://www.flagle.io",
     keywords: ["flagle"],
@@ -41,6 +46,7 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "krillion",
+    blurb: "Seven prompts a day. Rarer answers score more points.",
     name: "Krillion",
     url: "https://krillion.io",
     keywords: ["krillion", "kirilion"],
@@ -49,6 +55,7 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "farflung",
+    blurb: "Guess the places and get as close as you can.",
     name: "Farflung",
     url: "https://farflung.game",
     keywords: ["farflung", "far flung"],
@@ -58,6 +65,7 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "medrare",
+    blurb: "Medical trivia where the rare answers are worth the most.",
     name: "MedRare",
     url: "https://medrare.io",
     keywords: ["medrare", "med rare"],
@@ -67,6 +75,7 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "plain",
+    blurb: "Find where the plane is. Closer guesses win.",
     name: "Plain",
     url: "https://playplain.app",
     // "plain" alone is an ordinary word, so match the share's header or link.
