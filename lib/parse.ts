@@ -126,10 +126,19 @@ function parseGeneric(text: string): Partial<Parsed> {
   return out;
 }
 
+function parseKrillion(text: string): Partial<Parsed> {
+  // "Krillion #138 🦐\n345\n\n🦑🦑🦑🏮🦑🫧🫧": the points are on a line of their own.
+  const puzzle = text.match(/krillion\s*#\s*(\d+)/i)?.[1] ?? null;
+  const points = text.match(/^\s*([\d,]{1,5})\s*(?:pts|points)?\s*$/im);
+  if (!points) return { puzzle };
+  return { puzzle, score: parseInt(cleanNumber(points[1]), 10), maxScore: 700, failed: false, confidence: "high" };
+}
+
 const PARSERS: Record<string, (t: string) => Partial<Parsed>> = {
   wordle: parseWordle,
   globle: parseGloble,
   flagle: parseFlagle,
+  krillion: parseKrillion,
 };
 
 export function parseShare(raw: string): Parsed {

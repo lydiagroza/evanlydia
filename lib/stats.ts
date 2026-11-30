@@ -96,16 +96,20 @@ export function playerStats(results: Result[], matchups: Matchup[], today: strin
   for (const p of PLAYERS) {
     const mine = results.filter((r) => r.player === p);
     const solved = mine.filter((r) => !r.failed);
-    const lowerScores = solved.filter((r) => getGame(r.game).lowerIsBetter).map((r) => r.score);
+    // Guesses and points can't be averaged together. Use guess games, unless
+    // this view only has points games (e.g. the Krillion tab).
+    const pointsOnly = solved.length > 0 && solved.every((r) => !getGame(r.game).lowerIsBetter);
+    const pool = pointsOnly ? solved : solved.filter((r) => getGame(r.game).lowerIsBetter);
+    const scores = pool.map((r) => r.score);
     out[p] = {
       played: mine.length,
       wins: matchups.filter((m) => m.winner === p).length,
       losses: matchups.filter((m) => m.winner !== p && m.winner !== "tie").length,
       ties: matchups.filter((m) => m.winner === "tie").length,
-      avgScore: solved.length ? solved.reduce((s, r) => s + r.score, 0) / solved.length : null,
+      avgScore: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
       solved: solved.length,
       failed: mine.length - solved.length,
-      best: lowerScores.length ? Math.min(...lowerScores) : null,
+      best: scores.length ? (pointsOnly ? Math.max(...scores) : Math.min(...scores)) : null,
       streak: streak(new Set(mine.map((r) => r.date)), today),
       daysWon: days.filter((d) => d.winner === p).length,
     };
@@ -127,8 +131,9 @@ export function cumulativeWins(matchups: Matchup[]) {
   return rows;
 }
 
+/** Guess-based games only: points games are on a different scale. */
 export function averageByGame(results: Result[]) {
-  const games = [...new Set(results.map((r) => r.game))];
+  const games = [...new Set(results.map((r) => r.game))].filter((g) => getGame(g).lowerIsBetter);
   return games.map((g) => {
     const row: Record<string, string | number | null> = { game: getGame(g).name };
     for (const p of PLAYERS) {
@@ -151,17 +156,21 @@ export function scoreTrend(results: Result[]) {
   return [...byDate.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 }
 
-/** One game: how often each score happened, per person. */
+/** One game: how often each score happened, per person. Points games are grouped by 100s. */
 export function distribution(results: Result[]) {
-  const labels = new Map<string, number>();
-  for (const r of results) labels.set(r.failed ? "X" : String(r.score), r.failed ? Number.MAX_SAFE_INTEGER : r.score);
+  const points = results.length > 0 && !getGame(results[0].game).lowerIsBetter;
+  const bucket = (r: Result): [string, number] => {
+    if (r.failed) return ["X", Number.MAX_SAFE_INTEGER];
+    if (!points) return [String(r.score), r.score];
+    const low = Math.floor(r.score / 100) * 100;
+    return [`${low}–${low + 99}`, low];
+  };
+  const labels = new Map(results.map(bucket));
   return [...labels]
     .sort((a, b) => a[1] - b[1])
     .map(([label]) => {
       const row: Record<string, string | number> = { score: label };
-      for (const p of PLAYERS) {
-        row[p] = results.filter((r) => r.player === p && (r.failed ? "X" : String(r.score)) === label).length;
-      }
+      for (const p of PLAYERS) row[p] = results.filter((r) => r.player === p && bucket(r)[0] === label).length;
       return row;
     });
 }

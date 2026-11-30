@@ -29,6 +29,14 @@ test("flagle ignores the date", () => {
   assert.equal(r.score, 3);
 });
 
+test("krillion", () => {
+  const r = parseShare("Krillion #138 🦐\n345\n\n🦑🦑🦑🏮🦑🫧🫧");
+  assert.equal(r.game, "krillion");
+  assert.equal(r.puzzle, "138");
+  assert.equal(r.score, 345);
+  assert.equal(r.confidence, "high");
+});
+
 test("unknown game with fraction", () => {
   const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
   assert.equal(r.game, "foodle");

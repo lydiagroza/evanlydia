@@ -170,7 +170,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
       <div className="card">
         <h2>Overall stats</h2>
         <p className="sub">
-          {gameDef ? `Average and best are in ${gameDef.unit}${gameDef.lowerIsBetter ? ", lower is better" : ""}.` : "Average and best count guesses on solved games, lower is better."}
+          {gameDef ? `Average and best are in ${gameDef.unit}${gameDef.lowerIsBetter ? ", lower is better" : ""}.` : "Average and best count guesses on solved games, lower is better. Points games like Krillion have their own tab."}
         </p>
         <table>
           <thead>
@@ -218,14 +218,14 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
         {gameDef ? (
           <div className="card">
             <h2>{gameDef.name} score by day</h2>
-            <p className="sub">{gameDef.lowerIsBetter ? "Lower is better. " : ""}Unsolved games are left out.</p>
+            <p className="sub">{gameDef.lowerIsBetter ? "Lower is better. Unsolved games are left out." : "Higher is better."}</p>
             <Legend />
             <ScoreTrend data={scoreTrend(scoped)} />
           </div>
         ) : (
           <div className="card">
             <h2>Average score by game</h2>
-            <p className="sub">Solved games only, lower is better</p>
+            <p className="sub">Guess games only, lower is better</p>
             <Legend />
             <AverageByGame data={averageByGame(scoped)} />
           </div>
