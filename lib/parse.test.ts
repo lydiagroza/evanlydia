@@ -74,6 +74,14 @@ test("flaggle spelling is recognised", () => {
   assert.equal(r.score, 4);
 });
 
+test("flaggle points", () => {
+  const r = parseShare("#Flaggle 31 Nov\n\n⬛⬛🟩 3 pts\n\nhttps://ducc.pythonanywhere.com/flaggle/");
+  assert.equal(r.game, "flagle");
+  assert.equal(r.puzzle, "31 Nov");
+  assert.equal(r.score, 3);
+  assert.equal(r.confidence, "high");
+});
+
 test("unknown game with fraction", () => {
   const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
   assert.equal(r.game, "foodle");

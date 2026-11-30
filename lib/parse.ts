@@ -97,7 +97,13 @@ function parseGloble(text: string): Partial<Parsed> {
 }
 
 function parseFlagle(text: string): Partial<Parsed> {
-  const puzzle = text.match(/flagg?le\s*#\s*(\d+)/i)?.[1] ?? null;
+  // Flaggle: "#Flaggle 31 Nov\n\n⬛⬛🟩 3 pts". Points work like guesses: lower wins.
+  const day = text.match(/flagg?le\s+(\d{1,2}\s+[a-z]{3})/i)?.[1] ?? null;
+  const pts = text.match(/(\d+)\s*pts?\b/i);
+  if (pts) return { puzzle: day, score: parseInt(pts[1], 10), maxScore: null, failed: false, confidence: "high" };
+
+  // Older Flagle style: "#Flagle #123 (30.11.2026) 3/6".
+  const puzzle = text.match(/flagg?le\s*#\s*(\d+)/i)?.[1] ?? day;
   const f = findFraction(text);
   if (!f) return { puzzle };
   return {

@@ -38,11 +38,12 @@ export const GAMES: GameDef[] = [
   {
     id: "flagle",
     blurb: "Work out the country from its flag, piece by piece.",
-    name: "Flagle",
+    name: "Flaggle",
     url: "https://www.flaggle.net",
     keywords: ["flagle", "flaggle"],
+    // "⬛⬛🟩 3 pts": fewer points is better.
     lowerIsBetter: true,
-    unit: "guesses",
+    unit: "pts",
   },
   {
     id: "krillion",
