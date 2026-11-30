@@ -201,3 +201,55 @@ details summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
   .vs-mid .vs { font-size: 26px; }
   .today-game:nth-child(n) { transform: none; }
 }
+
+/* ── horse race ─────────────────────────────────────── */
+.race { --horse-w: 56px; display: flex; flex-direction: column; gap: 10px; }
+.lane { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 10px; }
+.lane-label { display: flex; flex-direction: column; line-height: 1.1; }
+.lane-name { font-weight: 800; font-size: 14px; }
+.lane-wins { font-size: 26px; font-weight: 700; }
+.p1 .lane-wins { color: var(--p1); }
+.p2 .lane-wins { color: var(--p2); }
+.track {
+  position: relative; height: 62px; border: 2px solid var(--border); border-radius: 12px; overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, var(--soft-border) 0 10px, transparent 10px 22px) left 50% / 100% 2px no-repeat,
+    var(--surface-2);
+}
+.p1 .track { background-color: var(--p1-soft); }
+.p2 .track { background-color: var(--p2-soft); }
+.finish {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 14px; border-left: 2px solid var(--border);
+  background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 7px 7px;
+}
+.runner {
+  position: absolute; bottom: 6px; width: var(--horse-w);
+  transition: left 2.2s cubic-bezier(.3, .7, .4, 1);
+}
+.horse-svg { display: block; width: var(--horse-w); height: auto; animation: hop .36s steps(2) infinite; }
+.px-ink { fill: var(--ink); }
+.px-saddle { fill: var(--sun); }
+.p1 .px-body { fill: var(--p1); }
+.p2 .px-body { fill: var(--p2); }
+/* two-frame gallop: legs swap, body hops one pixel */
+.frame-a { animation: frame-a .36s infinite; }
+.frame-b { animation: frame-b .36s infinite; }
+@keyframes frame-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes frame-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes hop { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+/* pixel dust puffs behind the horse */
+.dust { position: absolute; left: -10px; bottom: 0; width: 4px; height: 4px; background: var(--text-2); opacity: 0;
+  box-shadow: -6px -3px 0 var(--text-2), -12px 1px 0 var(--text-2); }
+.runner.go .dust { animation: dust .6s steps(3) infinite; }
+@keyframes dust { 0% { opacity: .7; transform: translateX(0); } 100% { opacity: 0; transform: translateX(-10px); } }
+.race-goal { text-align: right; font-size: 13px; color: var(--text-2); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .runner { transition: none; }
+  .horse-svg, .frame-a, .frame-b, .runner.go .dust { animation: none; }
+  .frame-b { opacity: 0; }
+}
+@media (max-width: 560px) {
+  .race { --horse-w: 44px; }
+  .lane { grid-template-columns: 56px 1fr; }
+  .track { height: 52px; }
+}
