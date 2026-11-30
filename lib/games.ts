@@ -50,9 +50,11 @@ export const GAMES: GameDef[] = [
   {
     id: "farflung",
     name: "Farflung",
+    url: "https://farflung.game",
     keywords: ["farflung", "far flung"],
-    lowerIsBetter: true,
-    unit: "guesses",
+    // "280/500 km": a score out of 500, higher wins.
+    lowerIsBetter: false,
+    unit: "points",
   },
 ];
 

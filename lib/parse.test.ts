@@ -37,6 +37,19 @@ test("krillion", () => {
   assert.equal(r.confidence, "high");
 });
 
+test("farflung reads 280, not the number in the link", () => {
+  const r = parseShare("Farflung #57 · 280/500 km\nRare · Common · Miss · Elusive · Elusive\nhttps://farflung.game/s/9xvcfj?e=57");
+  assert.equal(r.game, "farflung");
+  assert.equal(r.puzzle, "57");
+  assert.equal(r.score, 280);
+  assert.equal(r.maxScore, 500);
+});
+
+test("numbers in links are never scores", () => {
+  const r = parseShare("Mysterygame\nhttps://example.com/s/abc?e=57");
+  assert.notEqual(r.score, 57);
+});
+
 test("unknown game with fraction", () => {
   const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
   assert.equal(r.game, "foodle");

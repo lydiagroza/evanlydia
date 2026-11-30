@@ -134,11 +134,27 @@ function parseKrillion(text: string): Partial<Parsed> {
   return { puzzle, score: parseInt(cleanNumber(points[1]), 10), maxScore: 700, failed: false, confidence: "high" };
 }
 
+function parseFarflung(text: string): Partial<Parsed> {
+  // "Farflung #57 · 280/500 km": the score is the first number of "280/500".
+  const puzzle = text.match(/farflung\s*#\s*(\d+)/i)?.[1] ?? null;
+  // The lookarounds skip dates like 11/30/2026.
+  const m = text.match(/(?<![\d/])(\d[\d,]*)\s*\/\s*(\d[\d,]*)(?![\d/])/);
+  if (!m) return { puzzle };
+  return {
+    puzzle,
+    score: parseInt(cleanNumber(m[1]), 10),
+    maxScore: parseInt(cleanNumber(m[2]), 10),
+    failed: false,
+    confidence: "high",
+  };
+}
+
 const PARSERS: Record<string, (t: string) => Partial<Parsed>> = {
   wordle: parseWordle,
   globle: parseGloble,
   flagle: parseFlagle,
   krillion: parseKrillion,
+  farflung: parseFarflung,
 };
 
 export function parseShare(raw: string): Parsed {
@@ -148,8 +164,11 @@ export function parseShare(raw: string): Parsed {
   const game = detectGame(text);
   if (!game) return EMPTY;
 
-  const specific = PARSERS[game]?.(text) ?? {};
-  const result = specific.score != null || specific.failed ? specific : { ...parseGeneric(text), ...dropEmpty(specific) };
+  // Links can hold numbers ("?e=57") that look like scores, so read scores
+  // from the text without them. The game name was already found above.
+  const noLinks = text.replace(/https?:\/\/\S+/g, "");
+  const specific = PARSERS[game]?.(noLinks) ?? {};
+  const result = specific.score != null || specific.failed ? specific : { ...parseGeneric(noLinks), ...dropEmpty(specific) };
 
   return { ...EMPTY, ...result, game };
 }
