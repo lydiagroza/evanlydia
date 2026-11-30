@@ -68,6 +68,12 @@ test("plain in km", () => {
   assert.equal(parseShare("Plain #45 ✈️ 1.5 km").score, 1500);
 });
 
+test("flaggle spelling is recognised", () => {
+  const r = parseShare("Flaggle #321 4/6\nhttps://www.flaggle.net");
+  assert.equal(r.game, "flagle");
+  assert.equal(r.score, 4);
+});
+
 test("unknown game with fraction", () => {
   const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
   assert.equal(r.game, "foodle");

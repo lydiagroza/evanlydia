@@ -97,7 +97,7 @@ function parseGloble(text: string): Partial<Parsed> {
 }
 
 function parseFlagle(text: string): Partial<Parsed> {
-  const puzzle = text.match(/flagle\s*#\s*(\d+)/i)?.[1] ?? null;
+  const puzzle = text.match(/flagg?le\s*#\s*(\d+)/i)?.[1] ?? null;
   const f = findFraction(text);
   if (!f) return { puzzle };
   return {
