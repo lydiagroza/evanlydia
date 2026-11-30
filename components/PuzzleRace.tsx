@@ -1,35 +1,66 @@
 "use client";
 
+import { useMemo } from "react";
 import { PLAYERS, playerSlot } from "@/lib/players";
 
-// A classic rounded jigsaw piece: a 10x10 body with soft corners, a round tab
-// on the right and a matching round hole on the left. Pieces sit every 10
-// units, so each tab fills the next piece's hole and the row locks together.
-const PIECE_W = 10;
-const PIECE_H = 10;
-const R = 1.8; // corner radius
-const KNOB = 2; // tab radius; the tab spans y 3.6 to 6.4 on the edge
+// Pixel-art jigsaw row. Each piece is S x S pixels. Between neighbouring pieces
+// there's a small round knob with a narrow neck that pokes into one side or the
+// other, at one of a few heights, like a real puzzle.
+const S = 16;
+const KNOB_R = 2.6;
+const KNOB_HEIGHTS = [8, 6, 10];
 
-/** The first piece is an edge piece: flat on the left, no hole. */
-function piecePath(i: number) {
-  const x = i * PIECE_W;
-  const X = (n: number) => +(x + n).toFixed(2);
-  return [
-    `M ${X(R)} 0`,
-    `L ${X(10 - R)} 0`,
-    `A ${R} ${R} 0 0 1 ${X(10)} ${R}`,
-    `L ${X(10)} 3.6`,
-    `A ${KNOB} ${KNOB} 0 1 1 ${X(10)} 6.4`, // tab sticks out to the right
-    `L ${X(10)} ${10 - R}`,
-    `A ${R} ${R} 0 0 1 ${X(10 - R)} 10`,
-    `L ${X(R)} 10`,
-    `A ${R} ${R} 0 0 1 ${X(0)} ${10 - R}`,
-    ...(i === 0
-      ? [`L ${X(0)} ${R}`]
-      : [`L ${X(0)} 6.4`, `A ${KNOB} ${KNOB} 0 1 0 ${X(0)} 3.6`, `L ${X(0)} ${R}`]), // hole cut into the left side
-    `A ${R} ${R} 0 0 1 ${X(R)} 0`,
-    "Z",
-  ].join(" ");
+/** Same layout every time: knob direction and height per seam. */
+function seam(i: number) {
+  const h = Math.imul(i + 1, 2654435761) >>> 0;
+  return { right: (h & 4) === 0, cy: KNOB_HEIGHTS[(h >>> 5) % KNOB_HEIGHTS.length] };
+}
+
+type Run = { x: number; y: number; w: number; c: "fill" | "ink" | "soft" };
+
+/** Works out which piece owns each pixel, then turns it into runs of rects per piece. */
+function buildPieces(goal: number, wins: number): Run[][] {
+  const W = goal * S;
+  const owner = new Int16Array(W * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < W; x++) owner[y * W + x] = Math.floor(x / S);
+
+  for (let i = 0; i < goal - 1; i++) {
+    const b = (i + 1) * S; // x of the seam
+    const { right, cy } = seam(i);
+    const cx = right ? b + 3 : b - 3;
+    const who = right ? i : i + 1;
+    for (let y = 0; y < S; y++) {
+      for (let x = b - 6; x < b + 6; x++) {
+        const inDisc = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= KNOB_R ** 2;
+        const inNeck = (y === cy - 1 || y === cy) && (right ? x >= b && x < cx : x < b && x >= cx);
+        if (inDisc || inNeck) owner[y * W + x] = who;
+      }
+    }
+  }
+
+  const filled = (p: number) => p < wins;
+  const pieces: Run[][] = Array.from({ length: goal }, () => []);
+  for (let y = 0; y < S; y++) {
+    let run: Run | null = null;
+    let runOwner = -1;
+    for (let x = 0; x < W; x++) {
+      const p = owner[y * W + x];
+      const r = x + 1 < W ? owner[y * W + x + 1] : -1;
+      const d = y + 1 < S ? owner[(y + 1) * W + x] : -1;
+      const edge = x === 0 || y === 0 || r !== p || d !== p;
+      // Lines touching a won piece are dark; lines between empty pieces are soft.
+      const touchesFilled = filled(p) || (r >= 0 && r !== p && filled(r)) || (d >= 0 && d !== p && filled(d));
+      const c: Run["c"] = edge ? (touchesFilled ? "ink" : "soft") : "fill";
+      if (run && runOwner === p && run.c === c) {
+        run.w++;
+      } else {
+        run = { x, y, w: 1, c };
+        runOwner = p;
+        pieces[p].push(run);
+      }
+    }
+  }
+  return pieces;
 }
 
 /** The race is to the next multiple of 10 above the leader, so there's always a puzzle to finish. */
@@ -38,20 +69,23 @@ function goalFor(leaderWins: number) {
 }
 
 function PieceRow({ wins, goal }: { wins: number; goal: number }) {
-  const width = goal * PIECE_W + 3.5;
+  const pieces = useMemo(() => buildPieces(goal, wins), [goal, wins]);
   return (
-    <svg className="piece-row" viewBox={`-1 -1 ${width + 2} ${PIECE_H + 2}`} preserveAspectRatio="xMinYMid meet" aria-hidden>
-      {/* empty slots first, so filled pieces draw on top */}
-      {Array.from({ length: goal }, (_, i) =>
-        i >= wins ? <path key={`e${i}`} d={piecePath(i)} className="piece-empty" /> : null,
-      )}
-      {Array.from({ length: Math.min(wins, goal) }, (_, i) => (
-        <g key={i} className={`piece ${i % 2 ? "alt" : ""}`} style={{ animationDelay: `${i * 70}ms` }}>
-          <path d={piecePath(i)} className="piece-shape" />
-          {/* little shine in the top-left corner */}
-          <rect x={i * PIECE_W + 1.6} y={1.6} width={3.2} height={1.4} rx={0.7} className="piece-shine" />
-        </g>
-      ))}
+    <svg className="piece-row" viewBox={`0 0 ${goal * S} ${S}`} preserveAspectRatio="xMinYMid meet" shapeRendering="crispEdges" aria-hidden>
+      {pieces.map((runs, i) => {
+        const won = i < wins;
+        return (
+          <g
+            key={i}
+            className={won ? `piece ${i % 2 ? "alt" : ""}` : "piece-empty"}
+            style={won ? { animationDelay: `${i * 70}ms` } : undefined}
+          >
+            {runs.map((r, j) => (
+              <rect key={j} x={r.x} y={r.y} width={r.w} height={1} className={`c-${r.c}`} />
+            ))}
+          </g>
+        );
+      })}
     </svg>
   );
 }
