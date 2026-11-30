@@ -20,8 +20,8 @@
   --tie: #b3a6bd;
   --sun: #ffd166;
   --mint: #b8f0d8;
-  --piece-empty: #ecebe6;
-  --piece-line: #b9b4c2;
+  --water-top: #e4f6fd;
+  --water: #9fdcf2;
   --good: #1f8a5b;
   --bad: #c6304f;
   --radius: 18px;
@@ -48,8 +48,8 @@
     --tie: #7d6f8c;
     --sun: #e9b949;
     --mint: #2f6b55;
-    --piece-empty: #3a3049;
-    --piece-line: #5a4d6b;
+    --water-top: #23324a;
+    --water: #2c5577;
     --good: #5fd39c;
     --bad: #ff7a93;
   }
@@ -206,31 +206,55 @@ details summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
   .today-game:nth-child(n) { transform: none; }
 }
 
-/* ── puzzle race ────────────────────────────────────── */
-.race { display: flex; flex-direction: column; gap: 12px; }
+/* ── duck race ─────────────────────────────────────── */
+.race { --duck-w: 54px; display: flex; flex-direction: column; gap: 12px; }
 .lane { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 10px; }
 .lane-label { display: flex; flex-direction: column; line-height: 1.1; }
 .lane-name { font-weight: 800; font-size: 14px; }
 .lane-wins { font-size: 26px; font-weight: 700; }
 .p1 .lane-wins { color: var(--p1); }
 .p2 .lane-wins { color: var(--p2); }
-.piece-row { display: block; width: 100%; height: 60px; overflow: visible; }
-/* empty pieces: light gray board with soft lines; won pieces fill with your color */
-.piece-empty .c-fill { fill: var(--piece-empty); }
-.c-ink { fill: var(--ink); }
-.c-soft { fill: var(--piece-line); }
-.piece { transform-box: fill-box; animation: drop .42s steps(4) both; }
-.p1 .piece .c-fill { fill: var(--p1); }
-.p2 .piece .c-fill { fill: var(--p2); }
-.p1 .piece.alt .c-fill { fill: color-mix(in srgb, var(--p1) 75%, #fff); }
-.p2 .piece.alt .c-fill { fill: color-mix(in srgb, var(--p2) 75%, #fff); }
-/* each piece drops into place in chunky pixel steps */
-@keyframes drop { 0% { transform: translateY(-60%); opacity: 0; } 60% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+.pond {
+  position: relative; height: 66px; border: 2px solid var(--border); border-radius: 12px; overflow: hidden;
+  background: linear-gradient(var(--water-top) 0 45%, var(--water) 45%);
+}
+.finish {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 16px; border-left: 2px solid var(--border); z-index: 1;
+  background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+}
+.swimmer {
+  position: absolute; bottom: 8px; width: var(--duck-w); z-index: 2;
+  transition: left 2.4s cubic-bezier(.3, .7, .4, 1);
+}
+.duck-svg { display: block; width: var(--duck-w); height: auto; animation: bob 1s steps(2) infinite; }
+.dk-ink { fill: var(--ink); }
+.dk-beak { fill: #ff9f1c; }
+.p1 .dk-body { fill: var(--p1); }
+.p2 .dk-body { fill: var(--p2); }
+.p1 .dk-wing { fill: color-mix(in srgb, var(--p1) 55%, #fff); }
+.p2 .dk-wing { fill: color-mix(in srgb, var(--p2) 55%, #fff); }
+@keyframes bob { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(-3px) rotate(-3deg); } }
+/* pixel waves flowing past, drawn over the bottom of the ducks so they sit in the water */
+.waves {
+  position: absolute; left: 0; right: 16px; bottom: 0; height: 18px; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M0 3h2v1H0zM2 2h4v1H2zM6 3h2v1H6zM8 4h6v1H8zM14 3h2v1h-2z'/%3E%3C/svg%3E") repeat-x 0 0 / 32px 12px, linear-gradient(transparent 6px, var(--water) 6px);
+  opacity: .9; animation: flow 1.6s steps(8) infinite;
+}
+@keyframes flow { from { background-position: 0 0, 0 0; } to { background-position: -32px 0, 0 0; } }
+/* little splash droplets behind the duck while it paddles */
+.splash { position: absolute; left: -6px; bottom: 6px; width: 3px; height: 3px; background: #fff; opacity: 0;
+  box-shadow: -5px -4px 0 #fff, -10px 1px 0 #fff; }
+.swimmer.go .splash { animation: splash .7s steps(3) infinite; }
+@keyframes splash { 0% { opacity: .9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-8px, -4px); } }
 .race-goal { text-align: right; font-size: 13px; color: var(--text-2); margin-top: 2px; }
-@media (prefers-reduced-motion: reduce) { .piece { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .swimmer { transition: none; }
+  .duck-svg, .waves, .swimmer.go .splash { animation: none; }
+}
 @media (max-width: 560px) {
+  .race { --duck-w: 42px; }
   .lane { grid-template-columns: 56px 1fr; }
-  .piece-row { height: 40px; }
+  .pond { height: 56px; }
 }
 
 /* ── games page ─────────────────────────────────────── */
