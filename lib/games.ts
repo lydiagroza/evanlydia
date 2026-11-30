@@ -5,7 +5,6 @@
 export type GameDef = {
   id: string;
   name: string;
-  emoji: string;
   url?: string;
   /** Words that identify this game's share text (lowercase). */
   keywords: string[];
@@ -19,7 +18,6 @@ export const GAMES: GameDef[] = [
   {
     id: "wordle",
     name: "Wordle",
-    emoji: "🟩",
     url: "https://www.nytimes.com/games/wordle",
     keywords: ["wordle"],
     lowerIsBetter: true,
@@ -28,7 +26,6 @@ export const GAMES: GameDef[] = [
   {
     id: "globle",
     name: "Globle",
-    emoji: "🌎",
     url: "https://globle-game.com",
     keywords: ["globle"],
     lowerIsBetter: true,
@@ -37,7 +34,6 @@ export const GAMES: GameDef[] = [
   {
     id: "flagle",
     name: "Flagle",
-    emoji: "🏁",
     url: "https://www.flagle.io",
     keywords: ["flagle"],
     lowerIsBetter: true,
@@ -46,7 +42,6 @@ export const GAMES: GameDef[] = [
   {
     id: "krillion",
     name: "Krillion",
-    emoji: "🦐",
     url: "https://krillion.io",
     keywords: ["krillion", "kirilion"],
     lowerIsBetter: false,
@@ -55,7 +50,6 @@ export const GAMES: GameDef[] = [
   {
     id: "farflung",
     name: "Farflung",
-    emoji: "🧭",
     keywords: ["farflung", "far flung"],
     lowerIsBetter: true,
     unit: "guesses",
@@ -78,5 +72,5 @@ export function getGame(id: string): GameDef {
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
-  return { id, name, emoji: "🎲", keywords: [id], lowerIsBetter: true, unit: "points" };
+  return { id, name, keywords: [id], lowerIsBetter: true, unit: "points" };
 }

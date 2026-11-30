@@ -8,7 +8,7 @@ const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
 const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixel" });
 
 export const metadata: Metadata = {
-  title: `${PLAYERS[0]} ♡ ${PLAYERS[1]}`,
+  title: `${PLAYERS[0]} & ${PLAYERS[1]}`,
   description: "Our daily puzzle showdown",
 };
 
@@ -20,17 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="wrap">
           <header className="top">
-            <div className="doodles" aria-hidden>
-              <span>🎮</span>
-              <span>📚</span>
-              <span>🎧</span>
-              <span>🎨</span>
-              <span>🧩</span>
-            </div>
             <a href="/" className="brand">
               <span className="title">
                 <span className="p1">{PLAYERS[0]}</span>
-                <span className="heart" aria-label="and">♥</span>
+                <span className="amp"> & </span>
                 <span className="p2">{PLAYERS[1]}</span>
               </span>
               <span className="tagline">our daily puzzle showdown</span>
@@ -38,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Nav />
           </header>
           {children}
-          <footer>made with ♡ for two puzzle nerds</footer>
+          <footer>made for two puzzle nerds</footer>
         </div>
       </body>
     </html>

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/", label: "🏆 Scoreboard" },
-  { href: "/submit", label: "✏️ Add result" },
-  { href: "/history", label: "📖 History" },
+  { href: "/", label: "Scoreboard" },
+  { href: "/submit", label: "Add result" },
+  { href: "/history", label: "History" },
 ];
 
 export function Nav() {

@@ -75,17 +75,8 @@ header.top { padding: 26px 0 18px; display: flex; flex-direction: column; align-
 .brand .title { font-family: var(--font-pixel), monospace; font-size: 34px; line-height: 1.1; font-weight: 700; }
 .brand .title .p1 { color: var(--p1); }
 .brand .title .p2 { color: var(--p2); }
-.brand .title .heart { display: inline-block; margin: 0 8px; color: var(--sun); animation: beat 1.6s ease-in-out infinite; }
+.brand .title .amp { color: var(--text-2); }
 .brand .tagline { color: var(--text-2); font-size: 14px; }
-.doodles { display: flex; gap: 10px; font-size: 18px; }
-.doodles span { display: inline-block; animation: bob 3s ease-in-out infinite; }
-.doodles span:nth-child(2) { animation-delay: .4s; }
-.doodles span:nth-child(3) { animation-delay: .8s; }
-.doodles span:nth-child(4) { animation-delay: 1.2s; }
-.doodles span:nth-child(5) { animation-delay: 1.6s; }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-4px) rotate(4deg); } }
-@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .doodles span, .brand .heart { animation: none; } }
 
 nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 nav a {
@@ -119,7 +110,12 @@ footer { text-align: center; color: var(--text-2); font-size: 13px; margin-top: 
 .fighter { border: 2px solid var(--border); border-radius: 16px; padding: 14px 10px; box-shadow: var(--shadow-sm); }
 .fighter.p1 { background: var(--p1-soft); }
 .fighter.p2 { background: var(--p2-soft); }
-.fighter .avatar { font-size: 34px; line-height: 1; }
+.avatar {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--border); font-family: var(--font-pixel), monospace; font-size: 22px; font-weight: 700; color: #fff;
+}
+.p1 .avatar { background: var(--p1); }
+.p2 .avatar { background: var(--p2); }
 .fighter .name { font-weight: 800; font-size: 16px; margin-top: 4px; }
 .fighter .big { font-family: var(--font-pixel), monospace; font-size: 52px; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .fighter .label { font-size: 12px; color: var(--text-2); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
@@ -139,7 +135,8 @@ footer { text-align: center; color: var(--text-2); font-size: 13px; margin-top: 
 .score-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 10px; }
 .score-row.win { background: var(--surface-2); font-weight: 800; }
 .score-row .val { font-variant-numeric: tabular-nums; }
-.crown { margin-left: 6px; }
+.win-tag { margin-left: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--sun); color: #3b2f4a; border: 2px solid var(--border); border-radius: 999px; padding: 0 7px; }
 
 /* ── tables ─────────────────────────────────────────── */
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -179,7 +176,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--p2); outlin
   padding: 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); cursor: pointer;
   font-weight: 800; font-size: 17px; box-shadow: var(--shadow-sm); transition: transform .08s;
 }
-.who button .avatar { display: block; font-size: 30px; margin-bottom: 2px; }
+.who button .avatar { display: grid; margin: 0 auto 6px; width: 38px; height: 38px; font-size: 19px; }
 .who button.on.p1 { background: var(--p1-soft); }
 .who button.on.p2 { background: var(--p2-soft); }
 .who button.on { transform: translate(-1px, -2px); box-shadow: var(--shadow); }
@@ -194,7 +191,6 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--p2); outlin
 .tooltip { background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 8px 12px; font-size: 13px; box-shadow: var(--shadow-sm); }
 .tooltip .t { color: var(--text-2); margin-bottom: 4px; font-weight: 700; }
 .empty { text-align: center; padding: 44px 20px; }
-.empty .big-emoji { font-size: 46px; }
 .empty h2 { font-size: 24px; margin: 8px 0; }
 details summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
 
