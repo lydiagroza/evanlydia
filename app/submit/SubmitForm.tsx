@@ -93,7 +93,7 @@ export function SubmitForm() {
   }
 
   return (
-    <div className="stack" style={{ maxWidth: 640 }}>
+    <div className="stack" style={{ maxWidth: 640, margin: "0 auto" }}>
       <div className="card">
         <h2>Who's playing?</h2>
         <p className="sub">This device remembers your choice.</p>
