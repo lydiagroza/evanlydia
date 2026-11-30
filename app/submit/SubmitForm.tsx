@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { GAMES, getGame, slugify } from "@/lib/games";
 import { describeScore, parseShare } from "@/lib/parse";
-import { PLAYERS, playerColor } from "@/lib/players";
+import { AVATARS, PLAYERS, playerSlot } from "@/lib/players";
 import { authedFetch, localToday } from "@/lib/client";
 
 type Status = { kind: "ok" | "error"; msg: string } | null;
@@ -77,7 +77,7 @@ export function SubmitForm() {
       if (!res.ok) throw new Error(data.error ?? "Something went wrong");
       setStatus({
         kind: "ok",
-        msg: `Saved ${getGame(gameId).name}: ${describeScore(effectiveScore, failed, max, gameId)} for ${player}.`,
+        msg: `Yay! Saved ${getGame(gameId).name}: ${describeScore(effectiveScore, failed, max, gameId)} for ${player}.`,
       });
       setRaw("");
       setGame("");
@@ -95,16 +95,12 @@ export function SubmitForm() {
   return (
     <div className="stack" style={{ maxWidth: 640 }}>
       <div className="card">
-        <h2>Who's playing?</h2>
+        <h2>👋 Who's playing?</h2>
         <p className="sub">This device remembers your choice.</p>
         <div className="who">
           {PLAYERS.map((p) => (
-            <button
-              key={p}
-              className={player === p ? "on" : ""}
-              style={{ color: player === p ? playerColor(p) : undefined }}
-              onClick={() => choosePlayer(p)}
-            >
+            <button key={p} className={`${playerSlot(p)} ${player === p ? "on" : ""}`} onClick={() => choosePlayer(p)}>
+              <span className="avatar" aria-hidden>{AVATARS[p]}</span>
               {p}
             </button>
           ))}
@@ -113,7 +109,7 @@ export function SubmitForm() {
 
       <div className="card stack">
         <div>
-          <h2>Paste your result</h2>
+          <h2>📋 Paste your result</h2>
           <p className="sub">Tap Share at the end of the game, then paste it here.</p>
           <textarea
             value={raw}
@@ -184,7 +180,7 @@ export function SubmitForm() {
 
         <div>
           <button className="btn primary" disabled={!ready || saving} onClick={save}>
-            {saving ? "Saving…" : "Save result"}
+            {saving ? "Saving…" : "Save result ✨"}
           </button>
           {!player && <span className="muted" style={{ marginLeft: 12, fontSize: 13 }}>Pick who's playing first.</span>}
         </div>

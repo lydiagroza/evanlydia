@@ -25,7 +25,7 @@ export function HistoryList({ initial }: { initial: Result[] }) {
 
   return (
     <div className="card">
-      <h2>History</h2>
+      <h2>📖 History</h2>
       <p className="sub">Every result you've saved. Sending a result again for the same game and day replaces it.</p>
       <div className="row" style={{ marginBottom: 12, maxWidth: 420 }}>
         <select value={player} onChange={(e) => setPlayer(e.target.value)}>

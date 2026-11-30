@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getGame } from "@/lib/games";
 import { describeScore } from "@/lib/parse";
-import { PLAYERS, playerColor } from "@/lib/players";
+import { AVATARS, PLAYERS, playerColor, playerSlot } from "@/lib/players";
 import { localToday } from "@/lib/client";
 import {
   averageByGame,
@@ -51,10 +51,11 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
   if (results.length === 0) {
     return (
       <div className="card empty">
-        <h2>No results yet</h2>
-        <p className="muted">Finish a game, tap Share, and paste it in.</p>
+        <div className="big-emoji" aria-hidden>🕹️</div>
+        <h2>Press start!</h2>
+        <p className="muted">No scores yet. Finish a game, tap Share, and paste it in.</p>
         <Link href="/submit" className="btn primary" style={{ display: "inline-block", textDecoration: "none" }}>
-          Add your first result
+          Add your first result ✨
         </Link>
       </div>
     );
@@ -78,7 +79,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
     <div className="stack">
       <div className="tabs">
         <Link href="/" className={!game ? "active" : ""}>
-          All games
+          ⭐ All games
         </Link>
         {allGames.map((g) => (
           <Link key={g} href={`/?game=${g}`} className={game === g ? "active" : ""}>
@@ -89,31 +90,36 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
 
       {/* Head to head */}
       <div className="card">
-        <h2>{gameDef ? `${gameDef.name}: head to head` : "Head to head"}</h2>
+        <div className="tape" aria-hidden />
+        <h2>{gameDef ? `${gameDef.emoji} ${gameDef.name} showdown` : "🏆 The showdown"}</h2>
         <p className="sub">
           A win is a better score on the same puzzle on the same day. {decided} games played by both of you
           {a.ties ? `, ${a.ties} tied` : ""}.
         </p>
         <div className="versus">
-          <div>
-            <div className="name"><Name p={A} /></div>
-            <div className="big">{a.wins}</div>
-          </div>
-          <div className="mid">
-            <div className="leader">{leader ? `${leader} leads` : "All square"}</div>
-            {!gameDef && (
-              <div style={{ marginTop: 4 }}>
-                Days won: {a.daysWon}–{b.daysWon}
+          {[A, null, B].map((p) =>
+            p ? (
+              <div key={p} className={`fighter ${playerSlot(p)}`}>
+                <div className="avatar" aria-hidden>{AVATARS[p]}</div>
+                <div className="name">{p}</div>
+                <div className="big">{stats[p].wins}</div>
+                <div className="label">wins</div>
               </div>
-            )}
-          </div>
-          <div>
-            <div className="name"><Name p={B} /></div>
-            <div className="big">{b.wins}</div>
-          </div>
+            ) : (
+              <div key="vs" className="vs-mid">
+                <div className="vs" aria-hidden>VS</div>
+                <div className="leader">{leader ? `${leader} leads ★` : "All square!"}</div>
+                {!gameDef && (
+                  <div className="days">
+                    days won {a.daysWon}–{b.daysWon}
+                  </div>
+                )}
+              </div>
+            ),
+          )}
         </div>
         {decided > 0 && (
-          <div className="bar" aria-hidden>
+          <div className="hp" aria-hidden>
             {a.wins > 0 && <div style={{ flex: a.wins, background: "var(--p1)" }} />}
             {a.ties > 0 && <div style={{ flex: a.ties, background: "var(--tie)" }} />}
             {b.wins > 0 && <div style={{ flex: b.wins, background: "var(--p2)" }} />}
@@ -124,13 +130,13 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
       {/* Today */}
       {!game && (
         <div className="card">
-          <h2>Today{today ? ` · ${prettyDate(today)}` : ""}</h2>
+          <h2>☀️ Today{today ? ` · ${prettyDate(today)}` : ""}</h2>
           <p className="sub">
             {todayMatchups.length
               ? `${A} ${todayTally[A]} – ${todayTally[B]} ${B} so far`
               : todays.length
-                ? "Waiting on the other player…"
-                : "Nobody has played yet today."}
+                ? "Waiting on the other player… 👀"
+                : "Nobody has played yet today. Go go go!"}
           </p>
           {todayGames.length > 0 && (
             <div className="grid grid-games">
@@ -168,7 +174,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
 
       {/* Overall numbers */}
       <div className="card">
-        <h2>Overall stats</h2>
+        <h2>📊 Overall stats</h2>
         <p className="sub">
           {gameDef ? `Average and best are in ${gameDef.unit}${gameDef.lowerIsBetter ? ", lower is better" : ""}.` : "Average and best count guesses on solved games, lower is better. Points games like Krillion have their own tab."}
         </p>
@@ -209,7 +215,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
       {/* Charts */}
       <div className="grid grid-2">
         <div className="card">
-          <h2>Wins over time</h2>
+          <h2>📈 Wins over time</h2>
           <p className="sub">Running total of head-to-head wins</p>
           <Legend />
           {matchups.length ? <WinsOverTime data={cumulativeWins(matchups)} /> : <p className="muted">Needs a game you've both played.</p>}
@@ -224,7 +230,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
           </div>
         ) : (
           <div className="card">
-            <h2>Average score by game</h2>
+            <h2>🎯 Average score by game</h2>
             <p className="sub">Guess games only, lower is better</p>
             <Legend />
             <AverageByGame data={averageByGame(scoped)} />
@@ -233,7 +239,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
 
         {gameDef && (
           <div className="card">
-            <h2>Score spread</h2>
+            <h2>🎲 Score spread</h2>
             <p className="sub">How many times each score happened</p>
             <Legend />
             <Distribution data={distribution(scoped)} />
@@ -241,7 +247,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
         )}
 
         <div className="card">
-          <h2>Recent days</h2>
+          <h2>🗓️ Recent days</h2>
           <p className="sub">Games won by each of you, per day</p>
           {recentDays.length ? (
             <table>
