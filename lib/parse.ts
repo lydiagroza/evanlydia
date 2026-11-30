@@ -163,7 +163,7 @@ function parseMedRare(text: string): Partial<Parsed> {
 }
 
 function parsePlain(text: string): Partial<Parsed> {
-  // "Plain #44 ✈️ 2,949 m": distance in metres (km converted to metres).
+  // "Plain #44 ✈️ 2,949 m": altitude in metres (km converted to metres).
   const puzzle = text.match(/plain\s*#\s*(\d+)/i)?.[1] ?? null;
   const m = text.match(/(\d[\d,]*(?:\.\d+)?)\s*(km|m)\b/i);
   if (!m) return { puzzle };

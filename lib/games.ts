@@ -76,13 +76,13 @@ export const GAMES: GameDef[] = [
   },
   {
     id: "plain",
-    blurb: "Find where the plane is. Closer guesses win.",
+    blurb: "Name the thing closest to the real value and your plane climbs.",
     name: "Plain",
     url: "https://playplain.app",
     // "plain" alone is an ordinary word, so match the share's header or link.
     keywords: ["playplain", "plain #"],
-    // "Plain #44 ✈️ 2,949 m": distance off, lower wins.
-    lowerIsBetter: true,
+    // "Plain #44 ✈️ 2,949 m": your plane's altitude (10 m per point, max 10,000 m). Higher wins.
+    lowerIsBetter: false,
     unit: "m",
   },
   {
