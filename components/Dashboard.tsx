@@ -17,7 +17,7 @@ import {
 } from "@/lib/stats";
 import type { Result } from "@/lib/types";
 import { AverageByGame, Distribution, Legend, ScoreTrend, WinsOverTime } from "./Charts";
-import { HorseRace } from "./HorseRace";
+import { PuzzleRace } from "./PuzzleRace";
 
 const [A, B] = PLAYERS;
 
@@ -129,9 +129,9 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
 
       {/* The race */}
       <div className="card">
-        <h2>The race</h2>
-        <p className="sub">Every head-to-head win moves your horse one step closer to the finish.</p>
-        <HorseRace wins={{ [A]: a.wins, [B]: b.wins }} />
+        <h2>The puzzle race</h2>
+        <p className="sub">Every head-to-head win adds a piece to your row. First to finish the row wins.</p>
+        <PuzzleRace wins={{ [A]: a.wins, [B]: b.wins }} />
       </div>
 
       {/* Today */}
