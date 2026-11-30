@@ -149,12 +149,31 @@ function parseFarflung(text: string): Partial<Parsed> {
   };
 }
 
+function parseMedRare(text: string): Partial<Parsed> {
+  // "MedRare #34 · 195": the points follow the puzzle number.
+  const m = text.match(/medrare\s*#\s*(\d+)\s*[·•|:-]\s*([\d,]+)/i);
+  if (!m) return { puzzle: text.match(/medrare\s*#\s*(\d+)/i)?.[1] ?? null };
+  return { puzzle: m[1], score: parseInt(cleanNumber(m[2]), 10), maxScore: null, failed: false, confidence: "high" };
+}
+
+function parsePlain(text: string): Partial<Parsed> {
+  // "Plain #44 ✈️ 2,949 m": distance in metres (km converted to metres).
+  const puzzle = text.match(/plain\s*#\s*(\d+)/i)?.[1] ?? null;
+  const m = text.match(/(\d[\d,]*(?:\.\d+)?)\s*(km|m)\b/i);
+  if (!m) return { puzzle };
+  const n = parseFloat(m[1].replace(/,/g, ""));
+  const metres = Math.round(m[2].toLowerCase() === "km" ? n * 1000 : n);
+  return { puzzle, score: metres, maxScore: null, failed: false, confidence: "high" };
+}
+
 const PARSERS: Record<string, (t: string) => Partial<Parsed>> = {
   wordle: parseWordle,
   globle: parseGloble,
   flagle: parseFlagle,
   krillion: parseKrillion,
   farflung: parseFarflung,
+  medrare: parseMedRare,
+  plain: parsePlain,
 };
 
 export function parseShare(raw: string): Parsed {
@@ -179,6 +198,6 @@ function dropEmpty<T extends object>(o: T): Partial<T> {
 
 export function describeScore(score: number, failed: boolean, maxScore: number | null, gameId: string): string {
   if (failed) return maxScore ? `X/${maxScore}` : "X";
-  if (maxScore) return `${score}/${maxScore}`;
-  return `${score} ${getGame(gameId).unit}`;
+  if (maxScore) return `${score.toLocaleString("en-US")}/${maxScore.toLocaleString("en-US")}`;
+  return `${score.toLocaleString("en-US")} ${getGame(gameId).unit}`;
 }

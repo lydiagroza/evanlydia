@@ -56,6 +56,25 @@ export const GAMES: GameDef[] = [
     lowerIsBetter: false,
     unit: "points",
   },
+  {
+    id: "medrare",
+    name: "MedRare",
+    url: "https://medrare.io",
+    keywords: ["medrare", "med rare"],
+    // "MedRare #34 · 195": rarity points like Krillion, higher wins.
+    lowerIsBetter: false,
+    unit: "points",
+  },
+  {
+    id: "plain",
+    name: "Plain",
+    url: "https://playplain.app",
+    // "plain" alone is an ordinary word, so match the share's header or link.
+    keywords: ["playplain", "plain #"],
+    // "Plain #44 ✈️ 2,949 m": distance off, lower wins.
+    lowerIsBetter: true,
+    unit: "m",
+  },
 ];
 
 export function slugify(name: string): string {

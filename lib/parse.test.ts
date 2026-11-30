@@ -50,6 +50,24 @@ test("numbers in links are never scores", () => {
   assert.notEqual(r.score, 57);
 });
 
+test("medrare", () => {
+  const r = parseShare("MedRare #34 · 195\n🧬🫀🫀🫀🩹🫀🩹\nTop ~50%\nhttps://medrare.io/");
+  assert.equal(r.game, "medrare");
+  assert.equal(r.puzzle, "34");
+  assert.equal(r.score, 195);
+});
+
+test("plain", () => {
+  const r = parseShare("Plain #44 ✈️ 2,949 m\n🎯🟨🟥🟧🟨🟥🟥\nCan you beat me? 👇\nhttps://playplain.app/c/LQCFML");
+  assert.equal(r.game, "plain");
+  assert.equal(r.puzzle, "44");
+  assert.equal(r.score, 2949);
+});
+
+test("plain in km", () => {
+  assert.equal(parseShare("Plain #45 ✈️ 1.5 km").score, 1500);
+});
+
 test("unknown game with fraction", () => {
   const r = parseShare("Foodle #88 2/6\n🟨🟨⬛⬛⬛\n🟩🟩🟩🟩🟩");
   assert.equal(r.game, "foodle");

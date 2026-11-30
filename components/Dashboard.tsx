@@ -175,7 +175,7 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
       <div className="card">
         <h2>Overall stats</h2>
         <p className="sub">
-          {gameDef ? `Average and best are in ${gameDef.unit}${gameDef.lowerIsBetter ? ", lower is better" : ""}.` : "Average and best count guesses on solved games, lower is better. Points games like Krillion have their own tab."}
+          {gameDef ? `Average and best are in ${gameDef.unit}${gameDef.lowerIsBetter ? ", lower is better" : ""}.` : "Average and best count guesses on solved games, lower is better. Points and distance games (Krillion, Plain…) are in their own tabs."}
         </p>
         <table>
           <thead>
