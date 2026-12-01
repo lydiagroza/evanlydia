@@ -41,13 +41,8 @@ function Duck() {
   );
 }
 
-/** The race is to the next multiple of 10 above the leader, so there's always a finish line ahead. */
-function goalFor(leaderWins: number) {
-  return Math.max(10, Math.ceil((leaderWins + 1) / 10) * 10);
-}
-
-export function DuckRace({ wins }: { wins: Record<string, number> }) {
-  const goal = goalFor(Math.max(...PLAYERS.map((p) => wins[p] ?? 0)));
+/** `goal` is where the finish line sits, e.g. 7 for a week of days. */
+export function DuckRace({ wins, goal, unit }: { wins: Record<string, number>; goal: number; unit: string }) {
   // Start both ducks at the start line, then let them paddle to their spots.
   const [started, setStarted] = useState(false);
   useEffect(() => {
@@ -56,7 +51,7 @@ export function DuckRace({ wins }: { wins: Record<string, number> }) {
   }, []);
 
   return (
-    <div className="race" role="img" aria-label={PLAYERS.map((p) => `${p} ${wins[p] ?? 0} wins`).join(", ") + `, race to ${goal}`}>
+    <div className="race" role="img" aria-label={PLAYERS.map((p) => `${p} ${wins[p] ?? 0} ${unit}`).join(", ") + ` out of ${goal}`}>
       {PLAYERS.map((p) => {
         const w = wins[p] ?? 0;
         const pct = Math.min(1, w / goal);
@@ -80,7 +75,9 @@ export function DuckRace({ wins }: { wins: Record<string, number> }) {
           </div>
         );
       })}
-      <div className="race-goal pixel">race to {goal}</div>
+      <div className="race-goal pixel">
+        finish = {goal} {unit}
+      </div>
     </div>
   );
 }

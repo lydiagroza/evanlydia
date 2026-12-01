@@ -11,6 +11,7 @@ import {
   buildMatchups,
   cumulativeWins,
   dailyWinners,
+  startOfWeek,
   distribution,
   playerStats,
   scoreTrend,
@@ -62,10 +63,23 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
   }
 
   const gameDef = game ? getGame(game) : null;
-  const a = stats[A];
-  const b = stats[B];
-  const decided = a.wins + b.wins + a.ties;
-  const leader = a.wins === b.wins ? null : a.wins > b.wins ? A : B;
+
+  // The showdown only counts today's games, so it starts at 0–0 every day.
+  const showdown = today ? matchups.filter((m) => m.date === today) : [];
+  const sd = { [A]: 0, [B]: 0, ties: 0 };
+  for (const m of showdown) {
+    if (m.winner === "tie") sd.ties++;
+    else sd[m.winner]++;
+  }
+  const decided = showdown.length;
+  const leader = sd[A] === sd[B] ? null : sd[A] > sd[B] ? A : B;
+
+  // The duck race is this week's (Monday to Sunday) days won.
+  const weekStart = today ? startOfWeek(today) : null;
+  const weekDays = weekStart && today ? days.filter((d) => d.date >= weekStart && d.date <= today) : [];
+  const weekWins = { [A]: 0, [B]: 0 };
+  for (const d of weekDays) if (d.winner !== "tie") weekWins[d.winner]++;
+  const daysLeft = today && weekStart ? 7 - (Math.round((Date.parse(today) - Date.parse(weekStart)) / 86400000) + 1) : 7;
 
   const todays = today ? results.filter((r) => r.date === today) : [];
   const todayGames = [...new Set(todays.map((r) => r.game))].sort();
@@ -91,10 +105,10 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
       {/* Head to head */}
       <div className="card">
         <div className="tape" aria-hidden />
-        <h2>{gameDef ? `${gameDef.name} showdown` : "The showdown"}</h2>
+        <h2>{gameDef ? `Today's ${gameDef.name} showdown` : "Today's showdown"}</h2>
         <p className="sub">
-          A win is a better score on the same puzzle on the same day. {decided} games played by both of you
-          {a.ties ? `, ${a.ties} tied` : ""}.
+          Starts at 0–0 every day. A win is a better score on the same game today.
+          {decided ? ` ${decided} game${decided === 1 ? "" : "s"} played by both of you so far${sd.ties ? `, ${sd.ties} tied` : ""}.` : " Nothing played by both of you yet."}
         </p>
         <div className="versus">
           {[A, null, B].map((p) =>
@@ -102,36 +116,37 @@ export function Dashboard({ results, game }: { results: Result[]; game: string |
               <div key={p} className={`fighter ${playerSlot(p)}`}>
                 <div className="avatar" aria-hidden>{p[0]}</div>
                 <div className="name">{p}</div>
-                <div className="big">{stats[p].wins}</div>
+                <div className="big">{sd[p]}</div>
                 <div className="label">wins</div>
               </div>
             ) : (
               <div key="vs" className="vs-mid">
                 <div className="vs" aria-hidden>VS</div>
                 <div className="leader">{leader ? `${leader} leads` : "All square!"}</div>
-                {!gameDef && (
-                  <div className="days">
-                    days won {a.daysWon}–{b.daysWon}
-                  </div>
-                )}
+                <div className="days">
+                  this week {weekWins[A]}–{weekWins[B]} days
+                </div>
               </div>
             ),
           )}
         </div>
         {decided > 0 && (
           <div className="hp" aria-hidden>
-            {a.wins > 0 && <div style={{ flex: a.wins, background: "var(--p1)" }} />}
-            {a.ties > 0 && <div style={{ flex: a.ties, background: "var(--tie)" }} />}
-            {b.wins > 0 && <div style={{ flex: b.wins, background: "var(--p2)" }} />}
+            {sd[A] > 0 && <div style={{ flex: sd[A], background: "var(--p1)" }} />}
+            {sd.ties > 0 && <div style={{ flex: sd.ties, background: "var(--tie)" }} />}
+            {sd[B] > 0 && <div style={{ flex: sd[B], background: "var(--p2)" }} />}
           </div>
         )}
       </div>
 
       {/* The race */}
       <div className="card">
-        <h2>The duck race</h2>
-        <p className="sub">Every head-to-head win paddles your duck closer to the finish.</p>
-        <DuckRace wins={{ [A]: a.wins, [B]: b.wins }} />
+        <h2>This week's duck race</h2>
+        <p className="sub">
+          Win a day (more games than the other person) and your duck paddles one step. A new race starts every Monday.
+          {weekStart ? ` Week of ${prettyDate(weekStart)}, ${daysLeft === 0 ? "last day!" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} to go after today`}.` : ""}
+        </p>
+        <DuckRace wins={weekWins} goal={7} unit="days" />
       </div>
 
       {/* Today */}

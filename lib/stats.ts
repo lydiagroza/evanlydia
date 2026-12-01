@@ -63,6 +63,12 @@ export function addDays(date: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** The Monday of the week containing this date (YYYY-MM-DD). */
+export function startOfWeek(date: string): string {
+  const dow = new Date(date + "T12:00:00Z").getUTCDay(); // 0 = Sunday
+  return addDays(date, dow === 0 ? -6 : 1 - dow);
+}
+
 function streak(dates: Set<string>, today: string): number {
   if (!today) return 0; // not known yet (server render)
   let day = dates.has(today) ? today : addDays(today, -1);
